@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TraceLedger</string>
+    <string name="title_activity_main">TraceLedger</string>
+    <string name="package_name">com.traceledger.expense</string>
+    <string name="custom_url_scheme">com.traceledger.expense</string>
+</resources>

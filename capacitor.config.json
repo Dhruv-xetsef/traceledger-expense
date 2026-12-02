@@ -1,0 +1,14 @@
+{
+  "appId": "com.traceledger.expense",
+  "appName": "TraceLedger",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0b0c10",
+    "allowMixedContent": false,
+    "captureInput": true
+  }
+}

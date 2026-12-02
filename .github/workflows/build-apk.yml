@@ -1,0 +1,65 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Build web bundle (dist)
+        run: npm run build
+
+      - name: Verify zero external URLs in dist
+        run: |
+          if grep -rnE "https?://(fonts\.|cdn\.|unpkg\.|jsdelivr\.|googleapis\.|googletagmanager\.|analytics\.)" dist/; then
+            echo "External CDN or telemetry URL detected in dist!"
+            exit 1
+          fi
+
+      - name: Initialize & sync Capacitor Android
+        run: |
+          mkdir -p "$HOME/.config/capacitor"
+          npx cap telemetry off || true
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+          chmod +x android/gradlew
+
+      - name: Build Debug & Release APKs
+        run: |
+          cd android
+          ./gradlew assembleDebug assembleRelease
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: TraceLedger-APKs
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/apk/release/*.apk
